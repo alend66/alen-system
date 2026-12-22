@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_CONTENT } from '../content';
-import { createTransparentPortraitCutout } from '../utils/cutoutPortrait';
 import '../grubo.css';
 
 interface HackPortfolioProps {
@@ -83,7 +82,6 @@ export const HackPortfolio: React.FC<HackPortfolioProps> = ({
 }) => {
   const { identity, projects } = PORTFOLIO_CONTENT;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [cutoutUrl, setCutoutUrl] = useState<string>(identity.photoUrl);
   const [activeWorldPhoto, setActiveWorldPhoto] = useState<string>(WORLDS[0].photoPath);
   const [serverCount, setServerCount] = useState<number>(20);
 
@@ -95,17 +93,6 @@ export const HackPortfolio: React.FC<HackPortfolioProps> = ({
 
   const activeWorldRef = useRef<number>(0);
   const isWorldOpenRef = useRef<boolean>(false);
-
-  // Strip white/grey circular background cleanly while preserving Alen's real portrait
-  useEffect(() => {
-    let active = true;
-    createTransparentPortraitCutout(identity.photoUrl).then(url => {
-      if (active) setCutoutUrl(url);
-    });
-    return () => {
-      active = false;
-    };
-  }, [identity.photoUrl]);
 
   // Close mobile menu on Escape or viewport resize above mobile breakpoint
   useEffect(() => {
@@ -2062,12 +2049,14 @@ export const HackPortfolio: React.FC<HackPortfolioProps> = ({
             <div className="founder-studio-halo" />
             <canvas className="founder-fx-canvas" ref={founderFxRef} aria-hidden="true" />
             <div className="founder-portrait-stage">
-              <img
-                ref={founderImgRef}
-                className="founder-scroll-video"
-                src={cutoutUrl}
-                alt={identity.fullName}
-              />
+              <div className="founder-photo">
+                <img
+                  ref={founderImgRef}
+                  className="founder-photo-img"
+                  src="/alen-davis-full.jpg"
+                  alt={identity.fullName}
+                />
+              </div>
             </div>
             <div className="founder-video-shade" />
             <div className="founder-video-progress">
@@ -2207,34 +2196,6 @@ export const HackPortfolio: React.FC<HackPortfolioProps> = ({
               <span className="contact-cta-group">
                 <small className="contact-cta-label">EMAIL</small>
                 <span className="contact-cta-url">{identity.email}</span>
-              </span>
-              <svg
-                className="contact-cta-arrow"
-                viewBox="0 0 32 32"
-                width="18"
-                height="18"
-                fill="none"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="M7 25L25 7M10 7h15v15"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="square"
-                  strokeLinejoin="miter"
-                />
-              </svg>
-            </a>
-            <a
-              href={identity.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-cta contact-cta-github"
-            >
-              <span className="contact-cta-group">
-                <small className="contact-cta-label">GITHUB</small>
-                <span className="contact-cta-url">{identity.githubUrl}</span>
               </span>
               <svg
                 className="contact-cta-arrow"
